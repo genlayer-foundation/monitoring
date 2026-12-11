@@ -45,7 +45,8 @@ NETWORKS = {
         "address_manager": "0x0192C6C9482251790965B7136352B26234d81d79",
         "consensus_main": "0x0f4F0e05475723790E4a2ed0598370783C300926",
     },
-    # Clarke: epoch 0 started 2026-11-26 13:05 UTC and runs alongside Phase 3, on the same
+    # Clarke: epoch 0 started 2026-11-26 13:05 UTC and ended 2026-12-10 13:05 UTC (epoch() went straight to 2;
+    # epoch 1 has zero length, as on Phase 3; epochs are now >= 1 day). Runs alongside Phase 3, on the same
     # chain (4221). Source: genlayerlabs/genlayer-networks clarke/ (consensus v0.6.1).
     "clarke": {
         "name": "Clarke",
@@ -60,8 +61,9 @@ NETWORKS = {
         "genesis_block": 713692,           # AddressManager first has code, 2026-11-26 10:28:41 UTC
         "appeal_window_s": 1800,           # accepted -> finalized measured 1811-1820s on 22 of 25 txs (outliers 1838, 1938), 2026-12-11
         "appeal_window_note": "measured 1811-1820s on this testnet), so it can read up to ~20s high",
-        "joined_label": "Joined, waiting for epoch 0 to end",  # lists joined-but-not-selectable validators (build_network
-                                           # show_joined); epoch 0 cannot end before 2026-12-10. Reword or drop after it
+        "joined_label": "Joined, not selectable yet",  # lists joined-but-not-selectable validators (build_network
+                                           # show_joined). Was "Joined, waiting for epoch 0 to end" until epoch 0 ended
+                                           # (2026-12-10 13:05 UTC)
         "roster_no_missing_rows": True,    # the portal lists joined wallets only (1 row 2026-11-26), no "missing" rows:
                                            # the not-joined panel says so instead of "every validator is on
                                            # this network". Drop when the portal adds them

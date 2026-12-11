@@ -155,12 +155,13 @@ team-only; nothing about Phase 3 was re-pointed. What it lacks:
   - **Validator set** gains **Joined**: roster rows with a real wallet (status not `missing`).
   - **Validators** table: every such row passes the filter (`joinflag` from a roster field
     `joined`, added to target A's `columns`, since Infinity emits listed columns only), and a
-    row the portal calls `inactive` reads Health "Joined, waiting for epoch 0 to end" (yellow).
+    row the portal calls `inactive` reads Health "Joined, not selectable yet" (yellow).
   - **Latest joins** (right of the not-joined panel): chain `ValidatorJoin` events since
     genesis (time, self stake, address) with the portal name.
   Joined comes from the **portal roster, not the chain**, on purpose: see the 429 note below.
-  Reword or drop `joined_label` once epoch 0 has ended (not before 2026-12-10). Phase 3
-  has no `joined_label`: its board is unchanged.
+  Epoch 0 ended 2026-12-10 13:05 UTC (`epoch()` went straight to 2; epochs are now >= 1 day),
+  so since 2026-12-11 the label reads "Joined, not selectable yet" (was "Joined, waiting for
+  epoch 0 to end"). Phase 3 has no `joined_label`: its board is unchanged.
 - ⚠️ **The red badges are the public RPC rate-limiting (HTTP 429)**. With ~10 RPC targets
   firing together at board load, `rpc.testnet-chain.genlayer.com` answers 429 to several
   (reproduced 3/3 by querying every panel of the public Clarke board in parallel: incentives,
