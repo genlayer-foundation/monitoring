@@ -67,8 +67,8 @@ def join_target(p, ref, jq):
 def show_joined(dash, p):
     """Profile `joined_label` set: list every validator that has joined, not only the current set.
 
-    While nobody is selectable (Clarke's epoch 0) the current-set table is empty although
-    validators have registered. Joined = a portal roster row with a real wallet (status not
+    While nobody was selectable (Clarke's epoch 0) the current-set table was empty although
+    validators had registered; since then it still shows who joined but is not selectable yet. Joined = a portal roster row with a real wallet (status not
     `missing`; the portal syncs these from the Staking contract). The roster, not the chain, because
     the public RPC answers 429 when a full board loads and the portal endpoint is cached. Adds a
     Joined count on the Validator set stat, every joined wallet in the Validators table (portal

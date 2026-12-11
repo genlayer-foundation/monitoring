@@ -29,7 +29,7 @@ profile per network (`label`, `portal_key`, `rpc`, `chain_explorer`, `explorer`,
 |---|---|---|---|
 | Bradbury Phase 3 | `bradbury-phase3` (CURRENT) | `gl-testnet-network` (**public**), `gl-validator-profile` | every source present: chain, explorer `scan.bradbury.genlayer.com`, roster key `bradbury3`, telemetry label. `gl-testnet-network-phase3` / `gl-validator-profile-phase3` (files `*_phase3.json`) are the pre-move team copies: now duplicates, no longer regenerated, left in place |
 | ~~Bradbury Phase 2~~ | removed 2026-11-26 | none (never live as a separate board; its repo-only files and its profile were deleted 2026-11-26, recoverable from git history) | halted, retired from the boards 2026-11-25; Ivan 2026-11-26: off the dashboards entirely. The template still carries Phase 2 literals as frozen placeholders (`TEMPLATE` in `build_network.py`): that is not a network board |
-| Clarke | `clarke` | `gl-testnet-network-clarke` (**public**, token `8ce16ef9…`), `gl-validator-profile-clarke` (team-only), files `*_clarke.json` | live since 2026-11-26, alongside Phase 3: chain, roster key `clarke` (joined wallets only), label `clarke` (Foundation node reports); **no explorer** |
+| Clarke | `clarke` | `gl-testnet-network-clarke` (**public**, token `8ce16ef9…`), `gl-validator-profile-clarke` (team-only), files `*_clarke.json` | live since 2026-11-26, alongside Phase 3: chain, roster key `clarke` (joined wallets only), label `clarke` (Foundation node reports); explorer `scan.clarke.genlayer.com` since 2026-12-11 |
 
 **Terminology on the boards (2026-11-26, Ivan)**: nothing a viewer reads says
 "graduated". The portal's Validator role is a **validator**; someone still on the waitlist
@@ -135,11 +135,13 @@ folder `fkpd6m`, add a row above.
 2026-12-10). Source: `genlayerlabs/genlayer-networks` `clarke/`. Its boards are
 team-only; nothing about Phase 3 was re-pointed. What it lacks:
 
-- **No GenLayer explorer** (`explorer: None`; genlayerlabs explorer PR #527 open). Every
-  explorer panel is an empty inline query reading "No GenLayer explorer for Clarke yet"
-  (consensus health, epoch, rounds, votes, usage, txs, time to acceptance, stake, and on
-  the profile board strikes, primed, metadata). `appeal_window_s` is unknown too: set it
-  with the explorer.
+- **GenLayer explorer since 2026-12-11**: `https://scan.clarke.genlayer.com` (same app and
+  routes as Bradbury's: `/tx/<hash>`, `/address/<addr>`, validators too). Until then
+  (`explorer: None`) every explorer panel was an empty inline query. Setting `explorer` made
+  the Clarke boards match Phase 3's explorer calls and links one for one (46 explorer refs on
+  the network board, 59 on the profile, same as Phase 3). `appeal_window_s` = 1800: accepted →
+  finalized measured 1811-1820s on 22 of 25 Clarke txs, 2026-12-11. The GenLayer node RPC is
+  `https://rpc.clarke.genlayer.com` (`gen_*` works); no board reads it.
 - **Roster**: key `clarke` lists joined wallets only (1 row 2026-11-26 ~16:00 UTC: the
   Foundation, `inactive`), with no `missing` rows and no Grafana label set in the portal.
   Profile flag `roster_no_missing_rows: True` makes "Validators not on this
@@ -153,12 +155,13 @@ team-only; nothing about Phase 3 was re-pointed. What it lacks:
   - **Validator set** gains **Joined**: roster rows with a real wallet (status not `missing`).
   - **Validators** table: every such row passes the filter (`joinflag` from a roster field
     `joined`, added to target A's `columns`, since Infinity emits listed columns only), and a
-    row the portal calls `inactive` reads Health "Joined, waiting for epoch 0 to end" (yellow).
+    row the portal calls `inactive` reads Health "Joined, not selectable yet" (yellow).
   - **Latest joins** (right of the not-joined panel): chain `ValidatorJoin` events since
     genesis (time, self stake, address) with the portal name.
   Joined comes from the **portal roster, not the chain**, on purpose: see the 429 note below.
-  Reword or drop `joined_label` once epoch 0 has ended (not before 2026-12-10). Phase 3
-  has no `joined_label`: its board is unchanged.
+  Epoch 0 ended 2026-12-10 13:05 UTC (`epoch()` went straight to 2; epochs are now >= 1 day),
+  so since 2026-12-11 the label reads "Joined, not selectable yet" (was "Joined, waiting for
+  epoch 0 to end"). Phase 3 has no `joined_label`: its board is unchanged.
 - ⚠️ **The red badges are the public RPC rate-limiting (HTTP 429)**. With ~10 RPC targets
   firing together at board load, `rpc.testnet-chain.genlayer.com` answers 429 to several
   (reproduced 3/3 by querying every panel of the public Clarke board in parallel: incentives,
