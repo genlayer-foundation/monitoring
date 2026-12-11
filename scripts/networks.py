@@ -54,12 +54,12 @@ NETWORKS = {
         "portal_key": "clarke",            # exists since 2026-11-26 (answers 200 []); no Grafana label set in the portal yet
         "rpc": "https://rpc.testnet-chain.genlayer.com",
         "chain_explorer": "https://scan.testnet-chain.genlayer.com",
-        "explorer": None,                  # TODO: none yet (explorer PR genlayerlabs #527 open)
+        "explorer": "https://scan.clarke.genlayer.com",     # live 2026-12-11 (same app and routes as Bradbury's)
         "staking": "0x711d111510Af2Bb35c3929b709677a1E9f8ffce2",
         "fees_processor": "0x7e226Fe81eF152b7eF249404a7877Be8f83FBdcF",
         "genesis_block": 713692,           # AddressManager first has code, 2026-11-26 10:28:41 UTC
-        "appeal_window_s": None,           # TODO: measure via <explorer>/api/v1/transactions/consensus-steps/<hash>
-        "appeal_window_note": None,        # TODO: "measured <n>s on this testnet), so it can read up to ~<m>s high"
+        "appeal_window_s": 1800,           # accepted -> finalized measured 1811-1820s on 22 of 25 txs (outliers 1838, 1938), 2026-12-11
+        "appeal_window_note": "measured 1811-1820s on this testnet), so it can read up to ~20s high",
         "joined_label": "Joined, waiting for epoch 0 to end",  # lists joined-but-not-selectable validators (build_network
                                            # show_joined); epoch 0 cannot end before 2026-12-10. Reword or drop after it
         "roster_no_missing_rows": True,    # the portal lists joined wallets only (1 row 2026-11-26), no "missing" rows:
