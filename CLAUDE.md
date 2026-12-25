@@ -69,6 +69,18 @@ and chain explorer) — networks are told apart by contract address only. Stakin
   `ban_monitor_*`, `balance_monitor_*`). None of the 11 Phase 3 validators reports under
   any label, so Reporting reads 0 and every table row reads `silent` — true, not a bug.
 
+**Two telemetry shapes are accepted (2026-12-25)**, on every generated board, matching the
+portal's own check (`GRAFANA_NETWORK_LABEL_ALIASES` / `GRAFANA_NODE_METRICS_JOBS` in the points
+repo: change both together). Stock Alloy: `job="prometheus.scrape.genlayer_node"`, JSON logs
+naming `node` and `network`. Plain scrape config + console logs (the five StakeGen-hosted Clarke
+nodes, `network="clarke-phase1"`): `job="genlayer-node"`, ANSI text lines that `| json` cannot read.
+- Extra network names go in the profile's `label_aliases`; `networks.network_matcher` writes them
+  into every query. The template keeps `network="<label>"`; never hand-write an alias in it.
+- Text logs are found by stream labels: `network` accepted, and `instance` or `node` a whole
+  address (`0x` + 40 hex). A placeholder (`validator-001`, `MyValidator`, `v4-l1`) never counts, and
+  JSON lines are left out of that half (`` !~ `^\s*[{]` ``) because their own `node` decides.
+- The validator board reads level and message out of the text (`ERR`/`WRN` after the timestamp).
+
 **A missing source is generated as an empty inline Infinity query** (`source: inline`,
 `data: "[]"`, `root_selector: "[]"`), never a guessed URL: the panel reads "No <source>
 for <network> yet", gets an `[Incomplete: …]` description, and a note panel is added at
@@ -760,7 +772,8 @@ Always save any Grafana change back to the matching JSON file here.
   `_disk_usage_percent`, `_genvm_permits_current`, `_genvm_executions`,
   `_transactions_activated_total`, `_uptime_seconds{component="node"}`,
   `up{validator_name!=""}`.
-- **Logs**: Loki `{job="genlayer-node"} | json | network=... | validator_name=...`.
+- **Logs**: Loki `{job="genlayer-node"} | json | network=... | validator_name=...`; plain-text
+  shippers by stream label (see "Two telemetry shapes are accepted").
 - **Loki METRIC queries must carry `| __error__=""` right after `| json`
   (2026-07-28)**: one node shipping a malformed (non-JSON) log line makes Loki
   hard-error the ENTIRE metric query for that network (`pipeline error:

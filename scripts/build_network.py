@@ -151,6 +151,8 @@ def build(text, t, p):
     text = swap(text, nw.roster_url(t), nw.roster_url(p), "roster URL")
     for field in ("label", "staking", "rpc", "chain_explorer", "name"):
         text = swap(text, t[field], p[field], field)
+    # accept the network names some operators ship instead of the label (profile `label_aliases`)
+    text = swap(text, json.dumps(f'network="{p["label"]}"')[1:-1], json.dumps(nw.network_matcher(p))[1:-1], "network matcher")
     if p["explorer"]:  # "time to acceptance" = finalization - appeal window, in the explorer jq
         text, n = re.subn(rf"(\.finalization_timestamp(?: - \.activation_timestamp)?) - {t['appeal_window_s']}\)",
                           rf"\1 - {p['appeal_window_s']})", text)

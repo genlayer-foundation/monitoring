@@ -1599,14 +1599,14 @@
    "id": 18,
    "type": "stat",
    "title": "Logs",
-   "description": "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON.",
+   "description": "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON, or on the stream's `instance`/`node` label when the lines are plain text.",
    "targets": [
     {
      "datasource": {
       "type": "loki",
       "uid": "grafanacloud-logs"
      },
-     "expr": "sum(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" [5m])) or vector(0)",
+     "expr": "(sum(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" [5m])) or vector(0)) + (sum(count_over_time({job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize [5m])) or vector(0))",
      "refId": "A",
      "queryType": "instant"
     }
@@ -1914,6 +1914,15 @@
      },
      "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message=\"operator condition requires attention\" | line_format \"[{{.condition}}] {{.reason}} \u2014 impact: {{.impact}} \u2014 action: {{.action}}\"",
      "refId": "A",
+     "queryType": "range"
+    },
+    {
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     },
+     "expr": "{job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize |= \"operator condition requires attention\"",
+     "refId": "B",
      "queryType": "range"
     }
    ],
@@ -3774,6 +3783,15 @@
      "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message=~\"Leader is idle.*|Validator\\\\(s\\\\) idle.*|Missed prime.*|Leader rotated.*|Primed for epoch.*\"",
      "refId": "A",
      "queryType": "range"
+    },
+    {
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     },
+     "expr": "{job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize |~ `Leader is idle|Validator\\(s\\) idle|Missed prime|Leader rotated|Primed for epoch`",
+     "refId": "B",
+     "queryType": "range"
     }
    ],
    "datasource": {
@@ -4254,6 +4272,15 @@
        "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | message=~\"GenVM internal error.*|genVM run error.*\"",
        "refId": "A",
        "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize != \"answer from module\" |~ \"GenVM internal error|genVM run error\"",
+       "refId": "B",
+       "queryType": "range"
       }
      ],
      "datasource": {
@@ -4564,7 +4591,7 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "sum by (level)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [5m]))",
+       "expr": "sum by (level)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [5m])) or sum by (level)(count_over_time({job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` [5m]))",
        "refId": "A",
        "queryType": "range"
       }
@@ -4633,7 +4660,7 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "topk(20, sum by (level, message)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [$__range])))",
+       "expr": "topk(20, sum by (level, message)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [$__range])) or sum by (level, message)(count_over_time({job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` [$__range])))",
        "refId": "A",
        "queryType": "instant"
       }
@@ -4691,6 +4718,15 @@
        "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"error\"",
        "refId": "A",
        "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` | message!=\"answer from module\" | level=\"error\"",
+       "refId": "B",
+       "queryType": "range"
       }
      ],
      "datasource": {
@@ -4729,6 +4765,15 @@
        },
        "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"warn\"",
        "refId": "A",
+       "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=\"genlayer-node\", network=\"$network\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` | message!=\"answer from module\" | level=\"warn\"",
+       "refId": "B",
        "queryType": "range"
       }
      ],
