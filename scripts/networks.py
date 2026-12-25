@@ -51,7 +51,9 @@ NETWORKS = {
     "clarke": {
         "name": "Clarke",
         "slug": "clarke",
-        "label": "clarke",                 # our choice, 2026-11-26 (NETWORK_NAME=clarke); nothing reports it yet
+        "label": "clarke",                 # our choice, 2026-11-26 (NETWORK_NAME=clarke)
+        "label_aliases": ("clarke-phase1",),  # other `network` names in its nodes' logs (StakeGen, 2026-12-25). Only
+                                           # the count of nodes shipping logs uses it; all else matches by contract and address
         "portal_key": "clarke",            # exists since 2026-11-26 (answers 200 []); no Grafana label set in the portal yet
         "rpc": "https://rpc.testnet-chain.genlayer.com",
         "chain_explorer": "https://scan.testnet-chain.genlayer.com",
@@ -92,6 +94,11 @@ def profile(key):
     if p["explorer"] and None in (p["appeal_window_s"], p["appeal_window_note"]):
         raise SystemExit(f"{key}: an explorer is set, so appeal_window_s and appeal_window_note must be too")
     return p
+
+
+def log_network_matcher(p):
+    """LogQL matcher for the network names seen in this network's logs, or none given."""
+    return f'network=~"{"|".join((p["label"], *p.get("label_aliases", ()), ""))}"'
 
 
 def roster_url(p):

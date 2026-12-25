@@ -234,7 +234,7 @@
     "sort": 8,
     "query": {
      "qryType": 3,
-     "query": "query_result(count by (version)(genlayer_node_info{network=\"$network\"}))",
+     "query": "query_result(count by (version)(genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
      "refId": "StandardVariableQuery"
     },
     "regex": "/version=\"([^\"]+)\"/",
@@ -693,7 +693,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(genlayer_node_uptime_seconds{network=\"$network\", node=~\"(?i)$node\", component=\"node\"})",
+     "expr": "max(genlayer_node_uptime_seconds{node=~\"(?i)$node\", component=\"node\"})",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "time_series",
@@ -895,7 +895,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (condition, state)(genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state!~\"healthy|unknown\"}) == 1, \"fix\", \"Check the RPC endpoint and key in the node config.\", \"condition\", \"chain[.]rpc\"), \"fix\", \"Node is not syncing: check RPC and disk.\", \"condition\", \"chain[.]sync\"), \"fix\", \"Websocket to the chain keeps dropping: check the WSS endpoint.\", \"condition\", \"chain[.]websocket\"), \"fix\", \"Quarantined/banned: wait for the stated epoch (see the node message below).\", \"condition\", \"consensus[.]ban\"), \"fix\", \"Top up the operator address with GEN for gas.\", \"condition\", \"consensus[.]operator_funds\"), \"fix\", \"Primes are not landing: check operator funds and RPC.\", \"condition\", \"consensus[.]prime\"), \"fix\", \"Self stake is below the minimum: top it up.\", \"condition\", \"consensus[.]stake\"), \"fix\", \"LLM provider calls fail: check the provider key, quota and model.\", \"condition\", \"genvm[.]llm\"), \"fix\", \"Web requests from GenVM fail: check outbound network and the webdriver.\", \"condition\", \"genvm[.]web\"), \"fix\", \"Disk is filling up: free or grow it.\", \"condition\", \"node[.]disk\"), \"fix\", \"Snapshot is old.\", \"condition\", \"node[.]snapshot_age\"), \"fix\", \"Webdriver cannot render pages: restart the webdriver container.\", \"condition\", \"webdriver[.]render\"), \"severity\", \"yellow\", \"state\", \"warning\"), \"severity\", \"orange\", \"state\", \"degraded\"), \"severity\", \"orange\", \"state\", \"suspect\"), \"severity\", \"red\", \"state\", \"unavailable\"), \"problem\", \"Node check: $1\", \"condition\", \"(.*)\"), \"details\", \"The node reports this check as $1.\", \"state\", \"(.*)\"), \"from\", \"Node\", \"\", \"\")",
+     "expr": "label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(max by (condition, state)(genlayer_node_operator_condition_state{node=~\"(?i)$node\", state!~\"healthy|unknown\"}) == 1, \"fix\", \"Check the RPC endpoint and key in the node config.\", \"condition\", \"chain[.]rpc\"), \"fix\", \"Node is not syncing: check RPC and disk.\", \"condition\", \"chain[.]sync\"), \"fix\", \"Websocket to the chain keeps dropping: check the WSS endpoint.\", \"condition\", \"chain[.]websocket\"), \"fix\", \"Quarantined/banned: wait for the stated epoch (see the node message below).\", \"condition\", \"consensus[.]ban\"), \"fix\", \"Top up the operator address with GEN for gas.\", \"condition\", \"consensus[.]operator_funds\"), \"fix\", \"Primes are not landing: check operator funds and RPC.\", \"condition\", \"consensus[.]prime\"), \"fix\", \"Self stake is below the minimum: top it up.\", \"condition\", \"consensus[.]stake\"), \"fix\", \"LLM provider calls fail: check the provider key, quota and model.\", \"condition\", \"genvm[.]llm\"), \"fix\", \"Web requests from GenVM fail: check outbound network and the webdriver.\", \"condition\", \"genvm[.]web\"), \"fix\", \"Disk is filling up: free or grow it.\", \"condition\", \"node[.]disk\"), \"fix\", \"Snapshot is old.\", \"condition\", \"node[.]snapshot_age\"), \"fix\", \"Webdriver cannot render pages: restart the webdriver container.\", \"condition\", \"webdriver[.]render\"), \"severity\", \"yellow\", \"state\", \"warning\"), \"severity\", \"orange\", \"state\", \"degraded\"), \"severity\", \"orange\", \"state\", \"suspect\"), \"severity\", \"red\", \"state\", \"unavailable\"), \"problem\", \"Node check: $1\", \"condition\", \"(.*)\"), \"details\", \"The node reports this check as $1.\", \"state\", \"(.*)\"), \"from\", \"Node\", \"\", \"\")",
      "refId": "B",
      "legendFormat": "__auto",
      "format": "table",
@@ -1249,7 +1249,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "label_replace(max by (version)(genlayer_node_info{network=\"$network\", node=~\"(?i)$node\", version=\"$latest_version\"}), \"disp\", \"$1 \u2014 up to date\", \"version\", \"(.*)\") or label_replace(max by (version)(genlayer_node_info{network=\"$network\", node=~\"(?i)$node\"}), \"disp\", \"$1 \u2014 behind ($latest_version)\", \"version\", \"(.*)\")",
+     "expr": "label_replace(max by (version)(genlayer_node_info{node=~\"(?i)$node\", version=\"$latest_version\"}), \"disp\", \"$1 \u2014 up to date\", \"version\", \"(.*)\") or label_replace(max by (version)(genlayer_node_info{node=~\"(?i)$node\"}), \"disp\", \"$1 \u2014 behind ($latest_version)\", \"version\", \"(.*)\")",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "table",
@@ -1463,7 +1463,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(genlayer_node_blocks_behind{network=\"$network\", node=~\"(?i)$node\"})",
+     "expr": "max(genlayer_node_blocks_behind{node=~\"(?i)$node\"})",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "time_series",
@@ -1534,7 +1534,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "count(genlayer_node_info{network=\"$network\", node=~\"(?i)$node\"}) or vector(0)",
+     "expr": "count(genlayer_node_info{node=~\"(?i)$node\"}) or vector(0)",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "time_series",
@@ -1599,14 +1599,14 @@
    "id": 18,
    "type": "stat",
    "title": "Logs",
-   "description": "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON.",
+   "description": "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON, or on the stream's `instance`/`node` label when the lines are plain text.",
    "targets": [
     {
      "datasource": {
       "type": "loki",
       "uid": "grafanacloud-logs"
      },
-     "expr": "sum(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" [5m])) or vector(0)",
+     "expr": "(sum(count_over_time({job=~\".+\"} |~ \"(?i)$node\" | json | __error__=\"\" | node=~\"(?i)$node\" [5m])) or vector(0)) + (sum(count_over_time({job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize [5m])) or vector(0))",
      "refId": "A",
      "queryType": "instant"
     }
@@ -1688,7 +1688,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max by (condition, state)(genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\"}) == 1",
+     "expr": "max by (condition, state)(genlayer_node_operator_condition_state{node=~\"(?i)$node\"}) == 1",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "table",
@@ -1805,7 +1805,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max by (condition)((genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"healthy\"} == 1) * 0 + 0 or (genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"warning\"} == 1) * 0 + 1 or (genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"degraded\"} == 1) * 0 + 2 or (genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"suspect\"} == 1) * 0 + 3 or (genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"unavailable\"} == 1) * 0 + 4 or (genlayer_node_operator_condition_state{network=\"$network\", node=~\"(?i)$node\", state=\"unknown\"} == 1) * 0 + -1)",
+     "expr": "max by (condition)((genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"healthy\"} == 1) * 0 + 0 or (genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"warning\"} == 1) * 0 + 1 or (genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"degraded\"} == 1) * 0 + 2 or (genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"suspect\"} == 1) * 0 + 3 or (genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"unavailable\"} == 1) * 0 + 4 or (genlayer_node_operator_condition_state{node=~\"(?i)$node\", state=\"unknown\"} == 1) * 0 + -1)",
      "refId": "A",
      "legendFormat": "{{condition}}",
      "format": "time_series"
@@ -1912,8 +1912,17 @@
       "type": "loki",
       "uid": "grafanacloud-logs"
      },
-     "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message=\"operator condition requires attention\" | line_format \"[{{.condition}}] {{.reason}} \u2014 impact: {{.impact}} \u2014 action: {{.action}}\"",
+     "expr": "{job=~\".+\"} |~ \"(?i)$node\" | json | node=~\"(?i)$node\" | message=\"operator condition requires attention\" | line_format \"[{{.condition}}] {{.reason}} \u2014 impact: {{.impact}} \u2014 action: {{.action}}\"",
      "refId": "A",
+     "queryType": "range"
+    },
+    {
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     },
+     "expr": "{job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize |= \"operator condition requires attention\"",
+     "refId": "B",
      "queryType": "range"
     }
    ],
@@ -1951,7 +1960,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "sum by (condition, reason)(increase(genlayer_node_operator_condition_occurrences_total{network=\"$network\", node=~\"(?i)$node\"}[$__range])) > 0",
+     "expr": "sum by (condition, reason)(increase(genlayer_node_operator_condition_occurrences_total{node=~\"(?i)$node\"}[$__range])) > 0",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "table",
@@ -2153,7 +2162,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(max_over_time(genlayer_node_fees_earned_wei_total{network=\"$network\", node=~\"(?i)$node\", type=\"validator_rewards\"}[$__range])) / 1e18",
+     "expr": "max(max_over_time(genlayer_node_fees_earned_wei_total{node=~\"(?i)$node\", type=\"validator_rewards\"}[$__range])) / 1e18",
      "refId": "A",
      "legendFormat": "__auto",
      "format": "time_series",
@@ -2844,7 +2853,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "sum by (method)(increase(genlayer_node_gas_spent_wei_total{network=\"$network\", node=~\"(?i)$node\"}[1h])) / 1e18",
+     "expr": "sum by (method)(increase(genlayer_node_gas_spent_wei_total{node=~\"(?i)$node\"}[1h])) / 1e18",
      "refId": "A",
      "legendFormat": "{{method}}",
      "format": "time_series"
@@ -2953,7 +2962,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(increase(genlayer_node_transactions_leader_proposed_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+     "expr": "max(increase(genlayer_node_transactions_leader_proposed_total{node=~\"(?i)$node\"}[1h]))",
      "refId": "A",
      "legendFormat": "leader proposed",
      "format": "time_series"
@@ -2963,7 +2972,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(increase(genlayer_node_transactions_leader_revealed_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+     "expr": "max(increase(genlayer_node_transactions_leader_revealed_total{node=~\"(?i)$node\"}[1h]))",
      "refId": "B",
      "legendFormat": "leader revealed",
      "format": "time_series"
@@ -2973,7 +2982,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(increase(genlayer_node_transactions_validator_commit_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+     "expr": "max(increase(genlayer_node_transactions_validator_commit_total{node=~\"(?i)$node\"}[1h]))",
      "refId": "C",
      "legendFormat": "vote committed",
      "format": "time_series"
@@ -2983,7 +2992,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(increase(genlayer_node_transactions_validator_reveal_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+     "expr": "max(increase(genlayer_node_transactions_validator_reveal_total{node=~\"(?i)$node\"}[1h]))",
      "refId": "D",
      "legendFormat": "vote revealed",
      "format": "time_series"
@@ -2993,7 +3002,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "max(increase(genlayer_node_transactions_activated_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+     "expr": "max(increase(genlayer_node_transactions_activated_total{node=~\"(?i)$node\"}[1h]))",
      "refId": "E",
      "legendFormat": "activated",
      "format": "time_series"
@@ -3036,7 +3045,7 @@
       "type": "prometheus",
       "uid": "grafanacloud-prom"
      },
-     "expr": "sum by (method, outcome)(increase(genlayer_node_consensus_submit_total{network=\"$network\", node=~\"(?i)$node\", outcome!=\"success\"}[1h])) or vector(0)",
+     "expr": "sum by (method, outcome)(increase(genlayer_node_consensus_submit_total{node=~\"(?i)$node\", outcome!=\"success\"}[1h])) or vector(0)",
      "refId": "A",
      "legendFormat": "{{method}} {{outcome}}",
      "format": "time_series"
@@ -3771,8 +3780,17 @@
       "type": "loki",
       "uid": "grafanacloud-logs"
      },
-     "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message=~\"Leader is idle.*|Validator\\\\(s\\\\) idle.*|Missed prime.*|Leader rotated.*|Primed for epoch.*\"",
+     "expr": "{job=~\".+\"} |~ \"(?i)$node\" | json | node=~\"(?i)$node\" | message=~\"Leader is idle.*|Validator\\\\(s\\\\) idle.*|Missed prime.*|Leader rotated.*|Primed for epoch.*\"",
      "refId": "A",
+     "queryType": "range"
+    },
+    {
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     },
+     "expr": "{job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize |~ `Leader is idle|Validator\\(s\\) idle|Missed prime|Leader rotated|Primed for epoch`",
+     "refId": "B",
      "queryType": "range"
     }
    ],
@@ -3822,7 +3840,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_health_state{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_health_state{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "health",
        "format": "time_series"
@@ -3902,7 +3920,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_blocks_behind{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_blocks_behind{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "blocks behind",
        "format": "time_series"
@@ -3959,7 +3977,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "histogram_quantile(0.95, sum by (le, method)(rate(genlayer_rollup_rpc_request_duration_seconds_bucket{network=\"$network\", node=~\"(?i)$node\"}[5m])))",
+       "expr": "histogram_quantile(0.95, sum by (le, method)(rate(genlayer_rollup_rpc_request_duration_seconds_bucket{node=~\"(?i)$node\"}[5m])))",
        "refId": "A",
        "legendFormat": "{{method}}",
        "format": "time_series"
@@ -3995,7 +4013,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "sum by (fault, error_type)(rate(genlayer_rollup_rpc_errors_total{network=\"$network\", node=~\"(?i)$node\"}[5m])) * 60 or vector(0)",
+       "expr": "sum by (fault, error_type)(rate(genlayer_rollup_rpc_errors_total{node=~\"(?i)$node\"}[5m])) * 60 or vector(0)",
        "refId": "A",
        "legendFormat": "{{fault}} {{error_type}}",
        "format": "time_series"
@@ -4031,7 +4049,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_transact_stuck_nonce_count{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_transact_stuck_nonce_count{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "stuck",
        "format": "time_series"
@@ -4041,7 +4059,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_transact_dropped_nonce_count{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_transact_dropped_nonce_count{node=~\"(?i)$node\"})",
        "refId": "B",
        "legendFormat": "dropped",
        "format": "time_series"
@@ -4051,7 +4069,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_transact_nonce_gap_size{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_transact_nonce_gap_size{node=~\"(?i)$node\"})",
        "refId": "C",
        "legendFormat": "gap",
        "format": "time_series"
@@ -4061,7 +4079,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_transact_nonce_desync_delta{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_transact_nonce_desync_delta{node=~\"(?i)$node\"})",
        "refId": "D",
        "legendFormat": "desync",
        "format": "time_series"
@@ -4096,7 +4114,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "sum by (reason)(increase(genlayer_rollup_ws_disconnections_total{network=\"$network\", node=~\"(?i)$node\"}[1h]))",
+       "expr": "sum by (reason)(increase(genlayer_rollup_ws_disconnections_total{node=~\"(?i)$node\"}[1h]))",
        "refId": "A",
        "legendFormat": "{{reason}}",
        "format": "time_series"
@@ -4145,7 +4163,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(rate(genlayer_node_genvm_executions_total{network=\"$network\", node=~\"(?i)$node\"}[5m])) * 60",
+       "expr": "max(rate(genlayer_node_genvm_executions_total{node=~\"(?i)$node\"}[5m])) * 60",
        "refId": "A",
        "legendFormat": "executions/min",
        "format": "time_series"
@@ -4180,7 +4198,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(rate(genlayer_node_genvm_execution_time_seconds_total{network=\"$network\", node=~\"(?i)$node\"}[15m])) / max(rate(genlayer_node_genvm_executions_total{network=\"$network\", node=~\"(?i)$node\"}[15m]))",
+       "expr": "max(rate(genlayer_node_genvm_execution_time_seconds_total{node=~\"(?i)$node\"}[15m])) / max(rate(genlayer_node_genvm_executions_total{node=~\"(?i)$node\"}[15m]))",
        "refId": "A",
        "legendFormat": "avg s",
        "format": "time_series"
@@ -4216,7 +4234,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_genvm_permits_current{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_genvm_permits_current{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "permits",
        "format": "time_series"
@@ -4251,8 +4269,17 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | message=~\"GenVM internal error.*|genVM run error.*\"",
+       "expr": "{job=~\".+\"} |~ \"(?i)$node\" | json | node=~\"(?i)$node\" | message!=\"answer from module\" | message=~\"GenVM internal error.*|genVM run error.*\"",
        "refId": "A",
+       "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize != \"answer from module\" |~ \"GenVM internal error|genVM run error\"",
+       "refId": "B",
        "queryType": "range"
       }
      ],
@@ -4303,7 +4330,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max by (component)(genlayer_node_cpu_usage_percent{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max by (component)(genlayer_node_cpu_usage_percent{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "{{component}}",
        "format": "time_series"
@@ -4339,7 +4366,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max by (component)(genlayer_node_memory_percent{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max by (component)(genlayer_node_memory_percent{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "{{component}}",
        "format": "time_series"
@@ -4375,7 +4402,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max by (directory)(genlayer_node_disk_usage_bytes{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max by (directory)(genlayer_node_disk_usage_bytes{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "{{directory}}",
        "format": "time_series"
@@ -4411,7 +4438,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_disk_usage_percent{network=\"$network\", node=~\"(?i)$node\"})",
+       "expr": "max(genlayer_node_disk_usage_percent{node=~\"(?i)$node\"})",
        "refId": "A",
        "legendFormat": "disk %",
        "format": "time_series"
@@ -4421,7 +4448,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(rate(genlayer_node_network_rx_bytes_total{network=\"$network\", node=~\"(?i)$node\", component=\"node\"}[5m]))",
+       "expr": "max(rate(genlayer_node_network_rx_bytes_total{node=~\"(?i)$node\", component=\"node\"}[5m]))",
        "refId": "B",
        "legendFormat": "rx",
        "format": "time_series"
@@ -4431,7 +4458,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(rate(genlayer_node_network_tx_bytes_total{network=\"$network\", node=~\"(?i)$node\", component=\"node\"}[5m]))",
+       "expr": "max(rate(genlayer_node_network_tx_bytes_total{node=~\"(?i)$node\", component=\"node\"}[5m]))",
        "refId": "C",
        "legendFormat": "tx",
        "format": "time_series"
@@ -4495,7 +4522,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
        },
-       "expr": "max(genlayer_node_uptime_seconds{network=\"$network\", node=~\"(?i)$node\", component=\"node\"})",
+       "expr": "max(genlayer_node_uptime_seconds{node=~\"(?i)$node\", component=\"node\"})",
        "refId": "A",
        "legendFormat": "__auto",
        "format": "time_series",
@@ -4564,7 +4591,7 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "sum by (level)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [5m]))",
+       "expr": "sum by (level)(count_over_time({job=~\".+\"} |~ \"(?i)$node\" | json | __error__=\"\" | node=~\"(?i)$node\" | level=~\"error|warn\" [5m])) or sum by (level)(count_over_time({job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` [5m]))",
        "refId": "A",
        "queryType": "range"
       }
@@ -4633,7 +4660,7 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "topk(20, sum by (level, message)(count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"$network\" | node=~\"(?i)$node\" | level=~\"error|warn\" [$__range])))",
+       "expr": "topk(20, sum by (level, message)(count_over_time({job=~\".+\"} |~ \"(?i)$node\" | json | __error__=\"\" | node=~\"(?i)$node\" | level=~\"error|warn\" [$__range])) or sum by (level, message)(count_over_time({job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` [$__range])))",
        "refId": "A",
        "queryType": "instant"
       }
@@ -4688,8 +4715,17 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"error\"",
+       "expr": "{job=~\".+\"} |~ \"(?i)$node\" | json | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"error\"",
        "refId": "A",
+       "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` | message!=\"answer from module\" | level=\"error\"",
+       "refId": "B",
        "queryType": "range"
       }
      ],
@@ -4727,8 +4763,17 @@
         "type": "loki",
         "uid": "grafanacloud-logs"
        },
-       "expr": "{job=\"genlayer-node\"} | json | network=\"$network\" | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"warn\"",
+       "expr": "{job=~\".+\"} |~ \"(?i)$node\" | json | node=~\"(?i)$node\" | message!=\"answer from module\" | level=\"warn\"",
        "refId": "A",
+       "queryType": "range"
+      },
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "grafanacloud-logs"
+       },
+       "expr": "{job=~\".+\"} !~ `^\\s*[{]` | instance=~\"(?i)$node\" or node=~\"(?i)$node\" | decolorize | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~\"ERR|WRN\" | label_format level=`{{ if eq .lvl \"ERR\" }}error{{ else }}warn{{ end }}` | message!=\"answer from module\" | level=\"warn\"",
+       "refId": "B",
        "queryType": "range"
       }
      ],

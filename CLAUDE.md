@@ -69,6 +69,17 @@ and chain explorer) — networks are told apart by contract address only. Stakin
   `ban_monitor_*`, `balance_monitor_*`). None of the 11 Phase 3 validators reports under
   any label, so Reporting reads 0 and every table row reads `silent` — true, not a bug.
 
+**Nodes are matched by address and staking contract, not by names (2026-12-25)**, the same rule as
+the portal's Grafana sync (points repo, `backend/validators/grafana_service.py`: change both together).
+Operators choose `job`, `network`, `instance` and `validator_name` freely, so none of them decides.
+- **Metrics**: `genlayer_node_info{staking_address=~"(?i)<contract>"}`. Only `genlayer_node_info`
+  carries the contract; every other metric is `and on (node)` joined to it.
+- **Logs**: the JSON `node` field, or, for plain console text (`| json` cannot read it), an `instance`
+  or `node` stream label that is a whole address. `validator-001`, `MyValidator`, `v4-l1` never count.
+- The one exception is "Nodes online" → logs: a bare count cannot be joined to metrics, so it goes by
+  network name (`label`, `label_aliases`, or none). A node with no name counts on every network board.
+- The validator board selects by `$node` alone, and reads level and message out of text logs.
+
 **A missing source is generated as an empty inline Infinity query** (`source: inline`,
 `data: "[]"`, `root_selector: "[]"`), never a guessed URL: the panel reads "No <source>
 for <network> yet", gets an `[Incomplete: …]` description, and a note panel is added at
@@ -760,7 +771,8 @@ Always save any Grafana change back to the matching JSON file here.
   `_disk_usage_percent`, `_genvm_permits_current`, `_genvm_executions`,
   `_transactions_activated_total`, `_uptime_seconds{component="node"}`,
   `up{validator_name!=""}`.
-- **Logs**: Loki `{job="genlayer-node"} | json | network=... | validator_name=...`.
+- **Logs**: Loki `{job="genlayer-node"} | json | network=... | validator_name=...`; plain-text
+  shippers by stream label (see "Two telemetry shapes are accepted").
 - **Loki METRIC queries must carry `| __error__=""` right after `| json`
   (2026-07-28)**: one node shipping a malformed (non-JSON) log line makes Loki
   hard-error the ENTIRE metric query for that network (`pipeline error:

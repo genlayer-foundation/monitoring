@@ -20,9 +20,17 @@ SITE = nw.explorer_site(NET)
 ROSTER = nw.roster_url(NET)
 RPC = NET["rpc"]
 STAKING = NET["staking"]
-N = 'network="$network", node=~"(?i)$node"'
-LSEL = '{job="genlayer-node"} | json | __error__="" | network="$network" | node=~"(?i)$node"'
-LSEL_RAW = '{job="genlayer-node"} | json | network="$network" | node=~"(?i)$node"'
+# A validator address belongs to one network, so the address alone selects its telemetry whatever
+# `job` or `network` name the operator uses.
+N = 'node=~"(?i)$node"'
+LSEL = '{job=~".+"} |~ "(?i)$node" | json | __error__="" | node=~"(?i)$node"'
+LSEL_RAW = '{job=~".+"} |~ "(?i)$node" | json | node=~"(?i)$node"'
+# Nodes that ship console text instead of JSON: a stream label must be the address
+# (a placeholder instance such as "validator-001" never matches $node).
+TSEL = '{job=~".+"} !~ `^\\s*[{]` | instance=~"(?i)$node" or node=~"(?i)$node" | decolorize'
+# "<time> ERR <message> key=value ...": the same `level` and `message` the JSON lines carry
+TLEVEL = (TSEL + ' | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~"ERR|WRN"'
+          ' | label_format level=`{{ if eq .lvl "ERR" }}error{{ else }}warn{{ end }}`')
 NOPROMPT = ' | message!="answer from module"'
 NODE_LC = '("${node}" | ascii_downcase)'
 
@@ -295,8 +303,8 @@ panel("stat", "Metrics", "Is the node pushing metrics now. Source: `genlayer_nod
       [prom(f'count(genlayer_node_info{{{N}}}) or vector(0)', instant=True)], 3, 3, options=stat_opts(),
       defaults={"mappings": [{"type": "range", "options": {"from": 1, "to": 1e9, "result": {"text": "ON", "color": "green"}}},
                              {"type": "value", "options": {"0": {"text": "OFF", "color": "yellow"}}}]})
-panel("stat", "Logs", "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON.",
-      [loki(f'sum(count_over_time({LSEL} [5m])) or vector(0)', instant=True)], 3, 3, options=stat_opts(),
+panel("stat", "Logs", "Is the node shipping logs (any line in the last 5 min). Source: Loki, matched on the `node` field inside the log JSON, or on the stream's `instance`/`node` label when the lines are plain text.",
+      [loki(f'(sum(count_over_time({LSEL} [5m])) or vector(0)) + (sum(count_over_time({TSEL} [5m])) or vector(0))', instant=True)], 3, 3, options=stat_opts(),
       defaults={"mappings": [{"type": "range", "options": {"from": 1, "to": 1e12, "result": {"text": "ON", "color": "green"}}},
                              {"type": "value", "options": {"0": {"text": "OFF", "color": "yellow"}}}]})
 
@@ -324,7 +332,8 @@ panel("state-timeline", "Condition history",
                     {"color": "yellow", "value": 1}, {"color": "orange", "value": 2}, {"color": "red", "value": 4}]}})
 panel("logs", "What the node says needs attention",
       "The node's own 'requires attention' messages: which condition, why, the impact and the suggested action. Source: Loki, message `operator condition requires attention`.",
-      [loki(f'{LSEL_RAW} | message="operator condition requires attention" | line_format "[{{{{.condition}}}}] {{{{.reason}}}} — impact: {{{{.impact}}}} — action: {{{{.action}}}}"')],
+      [loki(f'{LSEL_RAW} | message="operator condition requires attention" | line_format "[{{{{.condition}}}}] {{{{.reason}}}} — impact: {{{{.impact}}}} — action: {{{{.action}}}}"'),
+       loki(f'{TSEL} |= "operator condition requires attention"', "B")],
       16, 8, options={"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending", "enableLogDetails": True})
 panel("table", "Problems seen in range",
       "How many times each condition reported each reason in the selected time range. Source: `genlayer_node_operator_condition_occurrences_total`.",
@@ -427,7 +436,8 @@ panel("table", "Status and money per epoch",
               {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "red", "value": None}, {"color": "text", "value": 0}]}}]}])
 panel("logs", "Idle / replaced events seen by the node",
       "The node's log lines when a leader or validator was idle and replaced, and missed primes. Source: Loki.",
-      [loki(f'{LSEL_RAW} | message=~"Leader is idle.*|Validator\\\\(s\\\\) idle.*|Missed prime.*|Leader rotated.*|Primed for epoch.*"')],
+      [loki(f'{LSEL_RAW} | message=~"Leader is idle.*|Validator\\\\(s\\\\) idle.*|Missed prime.*|Leader rotated.*|Primed for epoch.*"'),
+       loki(f'{TSEL} |~ `Leader is idle|Validator\\(s\\) idle|Missed prime|Leader rotated|Primed for epoch`', "B")],
       24, 8, options={"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending", "enableLogDetails": True})
 
 # ---------------------------------------------------------------- Row 6 (collapsed)
@@ -466,7 +476,8 @@ panel("timeseries", "GenVM average execution time", "Average seconds per executi
 panel("timeseries", "GenVM permits", "Free GenVM execution slots. At 0 the node cannot run contracts. Source: `genlayer_node_genvm_permits_current`.",
       [prom(f'max(genlayer_node_genvm_permits_current{{{N}}})', "permits")], 8, 7)
 panel("logs", "GenVM errors and timeouts", "GenVM internal errors and timeouts (LLM prompt/response lines are excluded). Source: Loki.",
-      [loki(f'{LSEL_RAW}{NOPROMPT} | message=~"GenVM internal error.*|genVM run error.*"')], 24, 8,
+      [loki(f'{LSEL_RAW}{NOPROMPT} | message=~"GenVM internal error.*|genVM run error.*"'),
+       loki(f'{TSEL} != "answer from module" |~ "GenVM internal error|genVM run error"', "B")], 24, 8,
       options={"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending"})
 
 # ---------------------------------------------------------------- Row 8
@@ -489,17 +500,19 @@ panel("stat", "Uptime", "Time since the node process started. Source: `genlayer_
 # ---------------------------------------------------------------- Row 9
 section("Logs", collapsed=True)
 panel("timeseries", "Errors and warnings per 5 min", "Source: Loki, by level.",
-      [loki(f'sum by (level)(count_over_time({LSEL} | level=~"error|warn" [5m]))')], 24, 7,
+      [loki(f'sum by (level)(count_over_time({LSEL} | level=~"error|warn" [5m])) or sum by (level)(count_over_time({TLEVEL} [5m]))')], 24, 7,
       defaults={"custom": {"drawStyle": "bars", "fillOpacity": 60}},
       overrides=[{"matcher": {"id": "byName", "options": "error"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]},
                  {"matcher": {"id": "byName", "options": "warn"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}]}])
 panel("table", "Most frequent warnings and errors in range", "Source: Loki, grouped by message.",
-      [loki(f'topk(20, sum by (level, message)(count_over_time({LSEL} | level=~"error|warn" [$__range])))', instant=True)], 24, 8,
+      [loki(f'topk(20, sum by (level, message)(count_over_time({LSEL} | level=~"error|warn" [$__range])) or sum by (level, message)(count_over_time({TLEVEL} [$__range])))', instant=True)], 24, 8,
       options={"showHeader": True, "cellHeight": "sm", "sortBy": [{"displayName": "Value", "desc": True}]},
       transformations=[{"id": "reduce", "options": {"reducers": ["lastNotNull"], "mode": "seriesToRows", "labelsToFields": True}}])
-panel("logs", "Recent errors", "Source: Loki, level=error.", [loki(f'{LSEL_RAW}{NOPROMPT} | level="error"')], 24, 8,
+panel("logs", "Recent errors", "Source: Loki, level=error.", [loki(f'{LSEL_RAW}{NOPROMPT} | level="error"'),
+      loki(f'{TLEVEL}{NOPROMPT} | level="error"', "B")], 24, 8,
       options={"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending", "enableLogDetails": True})
-panel("logs", "Recent warnings", "Source: Loki, level=warn.", [loki(f'{LSEL_RAW}{NOPROMPT} | level="warn"')], 24, 8,
+panel("logs", "Recent warnings", "Source: Loki, level=warn.", [loki(f'{LSEL_RAW}{NOPROMPT} | level="warn"'),
+      loki(f'{TLEVEL}{NOPROMPT} | level="warn"', "B")], 24, 8,
       options={"showTime": True, "wrapLogMessage": True, "sortOrder": "Descending", "enableLogDetails": True})
 
 # fix the conditions table: drop the placeholder calc, sort non-healthy first via sortBy on state
@@ -548,7 +561,7 @@ dash = {
                      "format": "table", "url": f"{EXP}/address/${{node}}", "url_options": {"method": "GET", "data": ""}, "root_selector": jq}}}
           for n, jq in PROFILE_VARS],
         {"name": "latest_version", "type": "query", "datasource": PROM, "hide": 2, "refresh": 2, "sort": 8,
-         "query": {"qryType": 3, "query": 'query_result(count by (version)(genlayer_node_info{network="$network"}))', "refId": "StandardVariableQuery"},
+         "query": {"qryType": 3, "query": 'query_result(count by (version)(genlayer_node_info{staking_address=~"(?i)' + STAKING + '"}))', "refId": "StandardVariableQuery"},
          "regex": '/version="([^"]+)"/', "current": {}},
     ]},
     "panels": panels,

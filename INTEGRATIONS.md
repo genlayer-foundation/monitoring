@@ -83,7 +83,7 @@ This repo is mostly **declarative**: the integration surface lives in Grafana da
 - **Auth**: handled by Grafana Cloud; no credential in this repo
 - **Endpoint**: datasource uid `grafanacloud-prom` (the org default)
 - **Cadence**: per dashboard load + refresh; per alert-rule evaluation
-- **We consume**: `genlayer_node_info` (labels `node`, `validator_name`, `version`, `commit`, `genvm_version`, `staking_address`, `network`), `genlayer_node_blocks_behind`, `_synced`, `_latest_block`, `_synced_block`, `_cpu_usage_percent`, `_memory_percent`, `_disk_usage_percent`, `_genvm_permits_current`, `_genvm_executions`, `_transactions_activated_total`, `_uptime_seconds`, `up`, `go_memstats_alloc_bytes`. Dashboards select `network="bradbury-phase2"` — the documented label (`NETWORK_NAME`, docs.genlayer.com/validators/monitoring), not yet observed: as of 2026-10-20 no series carries it (`epoch_monitor_current_epoch` is no longer read; the epoch comes from the chain)
+- **We consume**: `genlayer_node_info` (labels `node`, `validator_name`, `version`, `commit`, `genvm_version`, `staking_address`, `network`), `genlayer_node_blocks_behind`, `_synced`, `_latest_block`, `_synced_block`, `_cpu_usage_percent`, `_memory_percent`, `_disk_usage_percent`, `_genvm_permits_current`, `_genvm_executions`, `_transactions_activated_total`, `_uptime_seconds`, `up`, `go_memstats_alloc_bytes`. Boards select nodes by `staking_address` on `genlayer_node_info`, not by `job` or `network`. Dashboards select `network="bradbury-phase2"` — the documented label (`NETWORK_NAME`, docs.genlayer.com/validators/monitoring), not yet observed: as of 2026-10-20 no series carries it (`epoch_monitor_current_epoch` is no longer read; the epoch comes from the chain)
 - **Degrades**: hard dependency for every alert rule and most panels — `noDataState: OK` on all 9 rules means a Prometheus outage **silently resolves** alerts rather than firing
 - **Code**: `dashboards/foundation/network.json:840`; every `grafana-alerts/alert-*.json` (`datasourceUid: grafanacloud-prom`), e.g. `grafana-alerts/alert-validator-down.json`
 
@@ -93,7 +93,7 @@ This repo is mostly **declarative**: the integration surface lives in Grafana da
 - **Auth**: handled by Grafana Cloud; no credential in this repo
 - **Endpoint**: datasource uid `grafanacloud-logs`
 - **Cadence**: per dashboard load + refresh; per alert-rule evaluation
-- **We consume**: `{job="genlayer-node"} | json | network=…` — the `node`/`operator` address and `level` fields; distinct-node counts for "Reporting (logs)"
+- **We consume**: `{job="genlayer-node"} | json | network=…` — the `node`/`operator` address and `level` fields; distinct-node counts for "Reporting (logs)". Nodes are matched by address: the JSON `node`, or for console text an `instance`/`node` stream label that is a whole address (`scripts/network.template.json`, `scripts/build_validator_profile.py` `TSEL`, `grafana-alerts/alert-error-burst.json`)
 - **Degrades**: **one node shipping a malformed non-JSON line hard-errors the entire metric query for that network** (`JSONParserErr`), taking out Reporting (logs), Not reporting (logs) and the table's Logs column at once. Mitigated by `| __error__=""` immediately after `| json` in every Loki *metric* query — any new one needs it too (`CLAUDE.md:383`).
 - **Code**: `dashboards/foundation/network.json:1229`; `grafana-alerts/alert-error-burst.json`, `grafana-alerts/alert-warning-burst.json`
 

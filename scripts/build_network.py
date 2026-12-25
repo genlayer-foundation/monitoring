@@ -151,6 +151,9 @@ def build(text, t, p):
     text = swap(text, nw.roster_url(t), nw.roster_url(p), "roster URL")
     for field in ("label", "staking", "rpc", "chain_explorer", "name"):
         text = swap(text, t[field], p[field], field)
+    # the count of nodes shipping logs cannot be joined to metrics, so it alone goes by name:
+    # the label, the profile's `label_aliases`, or no name at all
+    text = swap(text, json.dumps(f'network=~"{p["label"]}|"')[1:-1], json.dumps(nw.log_network_matcher(p))[1:-1], "log network matcher")
     if p["explorer"]:  # "time to acceptance" = finalization - appeal window, in the explorer jq
         text, n = re.subn(rf"(\.finalization_timestamp(?: - \.activation_timestamp)?) - {t['appeal_window_s']}\)",
                           rf"\1 - {p['appeal_window_s']})", text)

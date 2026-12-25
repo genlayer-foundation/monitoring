@@ -912,7 +912,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_info{job=\"prometheus.scrape.genlayer_node\", network=\"bradbury-phase3\"}) or on() vector(0)",
+          "expr": "count(genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}) or on() vector(0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -925,7 +925,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "100 * count(genlayer_node_synced{network=\"bradbury-phase3\"} == 1) / count(genlayer_node_synced{network=\"bradbury-phase3\"})",
+          "expr": "100 * count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}) == 1) / count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -938,7 +938,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max(genlayer_node_blocks_behind{network=\"bradbury-phase3\"}) or on() vector(0)",
+          "expr": "max((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"})) or on() vector(0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -1275,7 +1275,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_info{job=\"prometheus.scrape.genlayer_node\", network=\"bradbury-phase3\"}) or on() vector(0)",
+          "expr": "count(genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Reporting",
@@ -1288,7 +1288,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_synced{network=\"bradbury-phase3\"} == 1) or on() vector(0)",
+          "expr": "count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}) == 1) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Synced",
@@ -1301,7 +1301,7 @@
             "uid": "grafanacloud-logs"
           },
           "editorMode": "code",
-          "expr": "count(sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"bradbury-phase3\" [5m]))) or on() vector(0)",
+          "expr": "count(sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=~\"bradbury-phase3|\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=\"genlayer-node\", network=~\"bradbury-phase3|\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Shipping logs",
@@ -6708,7 +6708,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max by (node) (genlayer_node_blocks_behind{network=\"bradbury-phase3\"})",
+          "expr": "max by (node) ((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -6721,7 +6721,7 @@
             "uid": "grafanacloud-logs"
           },
           "editorMode": "code",
-          "expr": "sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=\"bradbury-phase3\" [5m]))",
+          "expr": "sum by (node) (count_over_time({job=~\".+\"} | json | __error__=\"\" | node=~\"0x[0-9a-fA-F]{40}\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=~\".+\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -6735,7 +6735,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max by (node, version, validator_name) (genlayer_node_info{job=\"prometheus.scrape.genlayer_node\", network=\"bradbury-phase3\"}) * 0 - 1",
+          "expr": "max by (node, version, validator_name) (genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}) * 0 - 1",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -7894,7 +7894,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "max(genlayer_node_blocks_behind{network=\"bradbury-phase3\"})",
+              "expr": "max((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "worst node",
@@ -7907,7 +7907,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "avg(genlayer_node_blocks_behind{network=\"bradbury-phase3\"})",
+              "expr": "avg((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "average",
@@ -7968,7 +7968,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "quantile(0.95, genlayer_node_cpu_usage_percent{network=\"bradbury-phase3\"})",
+              "expr": "quantile(0.95, (genlayer_node_cpu_usage_percent and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "CPU %",
@@ -7981,7 +7981,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "quantile(0.95, genlayer_node_memory_percent{network=\"bradbury-phase3\"})",
+              "expr": "quantile(0.95, (genlayer_node_memory_percent and on (node) genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "Memory %",
@@ -8020,7 +8020,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "count by (version, commit, genvm_version) (genlayer_node_info{job=\"prometheus.scrape.genlayer_node\", network=\"bradbury-phase3\"})",
+              "expr": "count by (version, commit, genvm_version) (genlayer_node_info{staking_address=~\"(?i)0xcE16862EAf10B97A0619BeBb662991fb4a52e346\"})",
               "format": "table",
               "instant": true,
               "legendFormat": "",
