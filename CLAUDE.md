@@ -173,6 +173,7 @@ team-only; nothing about Phase 3 was re-pointed. What it lacks:
   - **Validators** table: every such row passes the filter (`joinflag` from a roster field
     `joined`, added to target A's `columns`, since Infinity emits listed columns only), and a
     row the portal calls `inactive` reads Health "Joined, not selectable yet" (yellow).
+    These rows sort **last** (2026-12-25): they are not in the set, and ~40 of them hid the active validators.
   - **Latest joins** (right of the not-joined panel): chain `ValidatorJoin` events since
     genesis (time, self stake, address) with the portal name.
   Joined comes from the **portal roster, not the chain**, on purpose: see the 429 note below.

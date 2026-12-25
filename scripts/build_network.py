@@ -89,7 +89,9 @@ def show_joined(dash, p):
     vt = panels[24]
     rs = roster["root_selector"]
     for old, new in (("health_txt: (", f'joined: (if {real} then 1 else 0 end), health_txt: (if .status == "inactive" and ((.node // "") | startswith("0x")) then "yellow|{p["joined_label"]}" else ('),
-                     (", hrank: (", " end), hrank: (")):
+                     # the portal colours an inactive wallet red, which would rank it above every real problem: it goes last
+                     (", hrank: (", ' end), hrank: (if .status == "inactive" then 0 else '),
+                     ("// 0)} | del(", "// 0 end)} | del(")):
         assert rs.count(old) == 1, old
         rs = rs.replace(old, new, 1)
     roster["root_selector"] = rs
