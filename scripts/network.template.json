@@ -5751,7 +5751,7 @@
         "type": "datasource",
         "uid": "-- Mixed --"
       },
-      "description": "One row per validator in the current set (on-chain active + quarantined), plus validators that joined and whose deposit is not live yet: those show the GEN waiting under Pending activation and are not counted as a problem. Sorted worst first by portal health. Chain and Telemetry are read live; Health and Issues are the portal's verdict.",
+      "description": "One row per validator in the current set (on-chain active + quarantined), plus validators that joined and whose deposit is not live yet: those show the GEN waiting under Pending activation and are not counted as a problem. Sorted worst first by portal health. Telemetry is read live; Health and Issues are the portal's verdict. Active and quarantined come from the portal roster (synced from the staking contract every 5 minutes), so the table does not depend on the rate-limited public RPC.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -6738,24 +6738,15 @@
           },
           "filters": [],
           "format": "table",
-          "method": "POST",
           "parser": "jq-backend",
           "refId": "E",
-          "root_selector": ".result | ltrimstr(\"0x\") | .[128:]\n| [ range(0; (length/64)) as $i | .[$i*64:($i+1)*64] ]\n| map(select(length==64) | {node: (\"0x\" + (.[24:64] | ascii_downcase)), onchain_active: 1})\n| map(select(.node != \"0x0000000000000000000000000000000000000000\"))",
+          "root_selector": "[.[] | select(.status == \"active\" and ((.node // \"\") | startswith(\"0x\"))) | {node: (.node | ascii_downcase), onchain_active: 1}] | unique_by(.node)",
           "source": "url",
           "type": "json",
-          "url": "https://rpc.testnet-chain.genlayer.com",
+          "url": "https://portal-admin.genlayer.foundation/api/v1/validators/wallets/grafana/?network=bradbury2",
           "url_options": {
-            "body_content_type": "application/json",
-            "body_type": "raw",
-            "data": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0xD8fBa96C0dBB0257028dBc0107060b958e5c7113\",\"data\":\"0x2d2f135d\"},\"latest\"]}",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST"
+            "data": "",
+            "method": "GET"
           }
         },
         {
@@ -6782,24 +6773,15 @@
           },
           "filters": [],
           "format": "table",
-          "method": "POST",
           "parser": "jq-backend",
           "refId": "Q",
-          "root_selector": "def hexval: ascii_downcase | ltrimstr(\"0\") | explode | reduce .[] as $c (0; . * 16 + (if $c >= 48 and $c <= 57 then $c - 48 else $c - 87 end));\n(map(select(.id==11)) | .[0].result | ltrimstr(\"0x\") | hexval) as $cur\n| (map(select(.id==12)) | .[0].result | ltrimstr(\"0x\") | .[128:]) as $h\n| [ range(0; ($h|length)/192) as $i | {node: (\"0x\" + ($h[$i*192+24:$i*192+64] | ascii_downcase)), until_epoch: ($h[$i*192+64:$i*192+128] | hexval), perm: (($h[$i*192+128:$i*192+192] | hexval) > 0)} ]\n| map(select(.node != \"0x0000000000000000000000000000000000000000\"))\n| map(select(.perm or (.until_epoch > $cur)))\n| map({node: .node, onchain_quarantined: 1, onchain_perm: (if .perm then 1 else 0 end)})",
+          "root_selector": "[.[] | select((.status == \"quarantined\" or .status == \"banned\") and ((.node // \"\") | startswith(\"0x\"))) | {node: (.node | ascii_downcase), onchain_quarantined: 1, onchain_perm: (if .status == \"banned\" then 1 else 0 end)}] | unique_by(.node)",
           "source": "url",
           "type": "json",
-          "url": "https://rpc.testnet-chain.genlayer.com",
+          "url": "https://portal-admin.genlayer.foundation/api/v1/validators/wallets/grafana/?network=bradbury2",
           "url_options": {
-            "body_content_type": "application/json",
-            "body_type": "raw",
-            "data": "[{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"eth_call\",\"params\":[{\"to\":\"0xD8fBa96C0dBB0257028dBc0107060b958e5c7113\",\"data\":\"0x900cf0cf\"},\"latest\"]},{\"jsonrpc\":\"2.0\",\"id\":12,\"method\":\"eth_call\",\"params\":[{\"to\":\"0xD8fBa96C0dBB0257028dBc0107060b958e5c7113\",\"data\":\"0x510a6f2600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064\"},\"latest\"]}]",
-            "headers": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "method": "POST"
+            "data": "",
+            "method": "GET"
           }
         },
         {

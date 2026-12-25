@@ -80,6 +80,12 @@ Operators choose `job`, `network`, `instance` and `validator_name` freely, so no
   network name (`label`, `label_aliases`, or none). A node with no name counts on every network board.
 - The validator board selects by `$node` alone, and reads level and message out of text logs.
 
+**The Validators table reads the active and quarantined sets from the portal roster (2026-12-25)**, not from
+the RPC (targets `E` and `Q`, refIds kept: the transformations name fields after them). The public RPC answers
+429/504 when a full board loads, and without those two frames the table listed only joined-but-inactive wallets
+and doubled its columns, on every public load. The roster is the chain's own status at most ~5 min old
+(checked 2026-12-25: same sets on Clarke and Phase 3). The Validator set stat still reads the chain.
+
 **A missing source is generated as an empty inline Infinity query** (`source: inline`,
 `data: "[]"`, `root_selector: "[]"`), never a guessed URL: the panel reads "No <source>
 for <network> yet", gets an `[Incomplete: …]` description, and a note panel is added at
