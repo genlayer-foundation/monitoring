@@ -52,8 +52,8 @@ NETWORKS = {
         "name": "Clarke",
         "slug": "clarke",
         "label": "clarke",                 # our choice, 2026-11-26 (NETWORK_NAME=clarke)
-        "label_aliases": ("clarke-phase1",),  # the StakeGen-hosted nodes report this name (5 nodes, 2026-12-25).
-                                           # Same list as the portal's GRAFANA_NETWORK_LABEL_ALIASES: change both
+        "label_aliases": ("clarke-phase1",),  # other `network` names in its nodes' logs (StakeGen, 2026-12-25). Only
+                                           # the count of nodes shipping logs uses it; all else matches by contract and address
         "portal_key": "clarke",            # exists since 2026-11-26 (answers 200 []); no Grafana label set in the portal yet
         "rpc": "https://rpc.testnet-chain.genlayer.com",
         "chain_explorer": "https://scan.testnet-chain.genlayer.com",
@@ -96,10 +96,9 @@ def profile(key):
     return p
 
 
-def network_matcher(p):
-    """The PromQL/LogQL matcher for every `network` value that means this network."""
-    aliases = p.get("label_aliases", ())
-    return f'network=~"{"|".join((p["label"], *aliases))}"' if aliases else f'network="{p["label"]}"'
+def log_network_matcher(p):
+    """LogQL matcher for the network names seen in this network's logs, or none given."""
+    return f'network=~"{"|".join((p["label"], *p.get("label_aliases", ()), ""))}"'
 
 
 def roster_url(p):

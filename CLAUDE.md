@@ -69,17 +69,16 @@ and chain explorer) — networks are told apart by contract address only. Stakin
   `ban_monitor_*`, `balance_monitor_*`). None of the 11 Phase 3 validators reports under
   any label, so Reporting reads 0 and every table row reads `silent` — true, not a bug.
 
-**Two telemetry shapes are accepted (2026-12-25)**, on every generated board, matching the
-portal's own check (`GRAFANA_NETWORK_LABEL_ALIASES` / `GRAFANA_NODE_METRICS_JOBS` in the points
-repo: change both together). Stock Alloy: `job="prometheus.scrape.genlayer_node"`, JSON logs
-naming `node` and `network`. Plain scrape config + console logs (the five StakeGen-hosted Clarke
-nodes, `network="clarke-phase1"`): `job="genlayer-node"`, ANSI text lines that `| json` cannot read.
-- Extra network names go in the profile's `label_aliases`; `networks.network_matcher` writes them
-  into every query. The template keeps `network="<label>"`; never hand-write an alias in it.
-- Text logs are found by stream labels: `network` accepted, and `instance` or `node` a whole
-  address (`0x` + 40 hex). A placeholder (`validator-001`, `MyValidator`, `v4-l1`) never counts, and
-  JSON lines are left out of that half (`` !~ `^\s*[{]` ``) because their own `node` decides.
-- The validator board reads level and message out of the text (`ERR`/`WRN` after the timestamp).
+**Nodes are matched by address and staking contract, not by names (2026-12-25)**, the same rule as
+the portal's Grafana sync (points repo, `backend/validators/grafana_service.py`: change both together).
+Operators choose `job`, `network`, `instance` and `validator_name` freely, so none of them decides.
+- **Metrics**: `genlayer_node_info{staking_address=~"(?i)<contract>"}`. Only `genlayer_node_info`
+  carries the contract; every other metric is `and on (node)` joined to it.
+- **Logs**: the JSON `node` field, or, for plain console text (`| json` cannot read it), an `instance`
+  or `node` stream label that is a whole address. `validator-001`, `MyValidator`, `v4-l1` never count.
+- The one exception is "Nodes online" → logs: a bare count cannot be joined to metrics, so it goes by
+  network name (`label`, `label_aliases`, or none). A node with no name counts on every network board.
+- The validator board selects by `$node` alone, and reads level and message out of text logs.
 
 **A missing source is generated as an empty inline Infinity query** (`source: inline`,
 `data: "[]"`, `root_selector: "[]"`), never a guessed URL: the panel reads "No <source>

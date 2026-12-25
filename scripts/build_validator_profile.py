@@ -20,14 +20,14 @@ SITE = nw.explorer_site(NET)
 ROSTER = nw.roster_url(NET)
 RPC = NET["rpc"]
 STAKING = NET["staking"]
-# $network carries the profile's own label; a profile with aliases needs all of them, spelled out
-NETSEL = nw.network_matcher(NET) if NET.get("label_aliases") else 'network="$network"'
-N = f'{NETSEL}, node=~"(?i)$node"'
-LSEL = f'{{job="genlayer-node"}} | json | __error__="" | {NETSEL} | node=~"(?i)$node"'
-LSEL_RAW = f'{{job="genlayer-node"}} | json | {NETSEL} | node=~"(?i)$node"'
-# Nodes that ship console text instead of JSON: the stream labels name the network and the node,
-# and only the address counts (a placeholder instance such as "validator-001" never matches $node).
-TSEL = f'{{job="genlayer-node", {NETSEL}}} !~ `^\\s*[{{]` | instance=~"(?i)$node" or node=~"(?i)$node" | decolorize'
+# A validator address belongs to one network, so the address alone selects its telemetry whatever
+# `job` or `network` name the operator uses.
+N = 'node=~"(?i)$node"'
+LSEL = '{job=~".+"} |~ "(?i)$node" | json | __error__="" | node=~"(?i)$node"'
+LSEL_RAW = '{job=~".+"} |~ "(?i)$node" | json | node=~"(?i)$node"'
+# Nodes that ship console text instead of JSON: a stream label must be the address
+# (a placeholder instance such as "validator-001" never matches $node).
+TSEL = '{job=~".+"} !~ `^\\s*[{]` | instance=~"(?i)$node" or node=~"(?i)$node" | decolorize'
 # "<time> ERR <message> key=value ...": the same `level` and `message` the JSON lines carry
 TLEVEL = (TSEL + ' | regexp `^\\S+ (?P<lvl>ERR|WRN) (?P<message>.*?)(?: \\w+=.*)?\\s*$` | lvl=~"ERR|WRN"'
           ' | label_format level=`{{ if eq .lvl "ERR" }}error{{ else }}warn{{ end }}`')
@@ -561,7 +561,7 @@ dash = {
                      "format": "table", "url": f"{EXP}/address/${{node}}", "url_options": {"method": "GET", "data": ""}, "root_selector": jq}}}
           for n, jq in PROFILE_VARS],
         {"name": "latest_version", "type": "query", "datasource": PROM, "hide": 2, "refresh": 2, "sort": 8,
-         "query": {"qryType": 3, "query": 'query_result(count by (version)(genlayer_node_info{' + NETSEL + '}))', "refId": "StandardVariableQuery"},
+         "query": {"qryType": 3, "query": 'query_result(count by (version)(genlayer_node_info{staking_address=~"(?i)' + STAKING + '"}))', "refId": "StandardVariableQuery"},
          "regex": '/version="([^"]+)"/', "current": {}},
     ]},
     "panels": panels,

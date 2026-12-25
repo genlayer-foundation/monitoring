@@ -949,7 +949,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_info{job=~\"prometheus[.]scrape[.]genlayer_node|genlayer-node\", network=~\"clarke|clarke-phase1\"}) or on() vector(0)",
+          "expr": "count(genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}) or on() vector(0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -962,7 +962,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "100 * count(genlayer_node_synced{network=~\"clarke|clarke-phase1\"} == 1) / count(genlayer_node_synced{network=~\"clarke|clarke-phase1\"})",
+          "expr": "100 * count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}) == 1) / count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -975,7 +975,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max(genlayer_node_blocks_behind{network=~\"clarke|clarke-phase1\"}) or on() vector(0)",
+          "expr": "max((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"})) or on() vector(0)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "",
@@ -1312,7 +1312,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_info{job=~\"prometheus[.]scrape[.]genlayer_node|genlayer-node\", network=~\"clarke|clarke-phase1\"}) or on() vector(0)",
+          "expr": "count(genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Reporting",
@@ -1325,7 +1325,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "count(genlayer_node_synced{network=~\"clarke|clarke-phase1\"} == 1) or on() vector(0)",
+          "expr": "count((genlayer_node_synced and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}) == 1) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Synced",
@@ -1338,7 +1338,7 @@
             "uid": "grafanacloud-logs"
           },
           "editorMode": "code",
-          "expr": "count(sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=~\"clarke|clarke-phase1\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=\"genlayer-node\", network=~\"clarke|clarke-phase1\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))) or on() vector(0)",
+          "expr": "count(sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=~\"clarke|clarke-phase1|\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=\"genlayer-node\", network=~\"clarke|clarke-phase1|\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))) or on() vector(0)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "Shipping logs",
@@ -6750,7 +6750,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max by (node) (genlayer_node_blocks_behind{network=~\"clarke|clarke-phase1\"})",
+          "expr": "max by (node) ((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -6763,7 +6763,7 @@
             "uid": "grafanacloud-logs"
           },
           "editorMode": "code",
-          "expr": "sum by (node) (count_over_time({job=\"genlayer-node\"} | json | __error__=\"\" | network=~\"clarke|clarke-phase1\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=\"genlayer-node\", network=~\"clarke|clarke-phase1\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))",
+          "expr": "sum by (node) (count_over_time({job=~\".+\"} | json | __error__=\"\" | node=~\"0x[0-9a-fA-F]{40}\" [5m])) or sum by (node) (label_replace(sum by (instance, node) (count_over_time({job=~\".+\"} !~ `^\\s*[{]` | instance=~\"0x[0-9a-fA-F]{40}\" or node=~\"0x[0-9a-fA-F]{40}\" [5m])), \"node\", \"$1\", \"instance\", \"(0x[0-9a-fA-F]{40})\"))",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -6777,7 +6777,7 @@
             "uid": "grafanacloud-prom"
           },
           "editorMode": "code",
-          "expr": "max by (node, version, validator_name) (genlayer_node_info{job=~\"prometheus[.]scrape[.]genlayer_node|genlayer-node\", network=~\"clarke|clarke-phase1\"}) * 0 - 1",
+          "expr": "max by (node, version, validator_name) (genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}) * 0 - 1",
           "format": "table",
           "instant": true,
           "legendFormat": "",
@@ -7961,7 +7961,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "max(genlayer_node_blocks_behind{network=~\"clarke|clarke-phase1\"})",
+              "expr": "max((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "worst node",
@@ -7974,7 +7974,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "avg(genlayer_node_blocks_behind{network=~\"clarke|clarke-phase1\"})",
+              "expr": "avg((genlayer_node_blocks_behind and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "average",
@@ -8035,7 +8035,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "quantile(0.95, genlayer_node_cpu_usage_percent{network=~\"clarke|clarke-phase1\"})",
+              "expr": "quantile(0.95, (genlayer_node_cpu_usage_percent and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "CPU %",
@@ -8048,7 +8048,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "quantile(0.95, genlayer_node_memory_percent{network=~\"clarke|clarke-phase1\"})",
+              "expr": "quantile(0.95, (genlayer_node_memory_percent and on (node) genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"}))",
               "format": "time_series",
               "instant": false,
               "legendFormat": "Memory %",
@@ -8087,7 +8087,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "count by (version, commit, genvm_version) (genlayer_node_info{job=~\"prometheus[.]scrape[.]genlayer_node|genlayer-node\", network=~\"clarke|clarke-phase1\"})",
+              "expr": "count by (version, commit, genvm_version) (genlayer_node_info{staking_address=~\"(?i)0x711d111510Af2Bb35c3929b709677a1E9f8ffce2\"})",
               "format": "table",
               "instant": true,
               "legendFormat": "",
